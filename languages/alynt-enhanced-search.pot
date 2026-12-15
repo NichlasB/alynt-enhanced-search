@@ -1,0 +1,847 @@
+# Copyright (C) 2026 Alynt
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Alynt Enhanced Search 1.3.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/alynt-enhanced-search\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-15T18:36:56+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: alynt-enhanced-search\n"
+
+#. Plugin Name of the plugin
+#: alynt-enhanced-search.php
+#: admin/class-admin-settings-page.php:60
+msgid "Alynt Enhanced Search"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: alynt-enhanced-search.php
+msgid "https://alynt.com"
+msgstr ""
+
+#. Description of the plugin
+#: alynt-enhanced-search.php
+msgid "A minimalistic, AJAX-powered search plugin with grid layout and WooCommerce integration."
+msgstr ""
+
+#. Author of the plugin
+#: alynt-enhanced-search.php
+msgid "Alynt"
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:39
+#: admin/class-admin-settings-registry.php:71
+msgid "Post Types to Include"
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:47
+msgid "Select which post types should be included in search results. Pages, Posts, and Products are selected by default."
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:61
+msgid "Number of search results to display per page."
+msgstr ""
+
+#. translators: %d: number of columns.
+#: admin/class-admin-settings-fields.php:81
+#, php-format
+msgid "%d column"
+msgid_plural "%d columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-admin-settings-fields.php:87
+msgid "Maximum number of columns in the results grid (1-5)."
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:98
+msgid "Display excerpts in search result cards"
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:116
+msgid "Maximum number of words to display in excerpts."
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:128
+msgid "Show featured images for general pages (posts, pages, etc.)"
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:139
+msgid "Show featured images for WooCommerce products"
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:163
+msgid "Style the search page and results with CSS. Use relative paths inside url() for local assets."
+msgstr ""
+
+#: admin/class-admin-settings-fields.php:164
+msgid "To leave the code editor, press Escape, then Tab or Shift+Tab."
+msgstr ""
+
+#: admin/class-admin-settings-page.php:61
+msgid "Enhanced Search"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:78
+msgid "Alynt Enhanced Search Settings"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:82
+msgid "Configure your enhanced search functionality and appearance."
+msgstr ""
+
+#: admin/class-admin-settings-page.php:85
+msgid "Shortcode Usage"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:86
+msgid "Use the following shortcodes to add search functionality anywhere on your site:"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:87
+msgid "Default search button"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:88
+msgid "Search icon"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:89
+msgctxt "example shortcode button label without double quotes"
+msgid "Find Content"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:89
+msgid "Custom button text"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:90
+msgid "Add custom CSS class"
+msgstr ""
+
+#: admin/class-admin-settings-page.php:99
+msgid "Save Settings"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:70
+msgid "General Settings"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:72
+msgid "Results Per Page"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:73
+msgid "Maximum Columns"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:82
+msgid "Display Settings"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:83
+msgid "Show Excerpts"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:84
+msgid "Excerpt Length (words)"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:85
+msgid "Show Featured Images (General Pages)"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:86
+msgid "Show Featured Images (Products)"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:95
+msgid "Color Settings"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:99
+msgid "Search Icon Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:103
+msgid "Search Page Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:107
+msgid "Main Title Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:111
+msgid "Toggle Pill Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:115
+msgid "Toggle Pill Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:119
+msgid "Active Toggle Pill Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:123
+msgid "Active Toggle Pill Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:127
+msgid "Result Card & Image Border Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:131
+msgid "Card Title Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:135
+msgid "Card Excerpt Container Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:139
+msgid "Card Excerpt Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:143
+msgid "Category Border Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:147
+msgid "Category Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:151
+msgid "Category Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:155
+msgid "Product Image Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:159
+msgid "Result Card Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:163
+msgid "Pagination Item Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:167
+msgid "Pagination Item Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:171
+msgid "Current Pagination Item Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:175
+msgid "Current Pagination Item Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:179
+msgid "Pagination Item Border Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:183
+msgid "Search Form Border Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:187
+msgid "Search Form Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:191
+msgid "Search Submit Button Background Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:195
+msgid "Search Submit Button Background Color (Hover)"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:199
+msgid "Search Submit Button Text Color"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:203
+msgid "Search Submit Button Text Color (Hover)"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:219
+msgid "Custom CSS"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:220
+msgid "Custom CSS Styles"
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:231
+msgid "Configure which content types to include in search results and pagination settings."
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:242
+msgid "Control how search results are displayed to your visitors."
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:253
+msgid "Customize the colors of your search page elements. Use hex color codes (e.g., #ffffff for white)."
+msgstr ""
+
+#: admin/class-admin-settings-registry.php:264
+msgid "Add custom CSS to style the search page and results to match your theme."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:41
+msgid "Results per page must be between 1 and 50. The previous value was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:51
+msgid "Maximum columns must be between 1 and 5. The previous value was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:64
+msgid "Excerpt length must be between 5 and 100 words. The previous value was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:106
+msgid "The draft could not be restored in the editor."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:146
+msgid "Remove imported stylesheets, external URLs, image functions that load resources, and script expressions. Use a relative path inside url() for a local asset. Your saved CSS was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:150
+msgid "Shorten your custom CSS to 10,000 characters or fewer. Your saved CSS was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:153
+msgid "Enter valid custom CSS text. Your saved CSS was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:167
+#: admin/class-admin-settings-sanitizer.php:182
+msgid "Choose at least one content type to include in search results."
+msgstr ""
+
+#. translators: %s: Label of the color setting being validated.
+#: admin/class-admin-settings-sanitizer.php:241
+#, php-format
+msgid "%s must be a six-digit hex color like #1a2b3c. The previous value was kept."
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:259
+msgid "Search icon color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:260
+msgid "Search page background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:261
+msgid "Main title text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:262
+msgid "Toggle pill background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:263
+msgid "Toggle pill text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:264
+msgid "Active toggle pill background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:265
+msgid "Active toggle pill text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:266
+msgid "Result card border color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:267
+msgid "Card title text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:268
+msgid "Card excerpt container background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:269
+msgid "Card excerpt text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:270
+msgid "Category border color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:271
+msgid "Category text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:272
+msgid "Category background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:273
+msgid "Product image background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:274
+msgid "Result card background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:275
+msgid "Pagination item background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:276
+msgid "Pagination item text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:277
+msgid "Current pagination item background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:278
+msgid "Current pagination item text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:279
+msgid "Pagination item border color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:280
+msgid "Search form border color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:281
+msgid "Search form background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:282
+msgid "Search submit button background color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:283
+msgid "Search submit button background color on hover"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:284
+msgid "Search submit button text color"
+msgstr ""
+
+#: admin/class-admin-settings-sanitizer.php:285
+msgid "Search submit button text color on hover"
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:75
+msgid "Diagnostic events cleared."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:76
+msgid "There were no diagnostic events to clear."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:77
+msgid "Could not clear the diagnostic events. Please try again."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:100
+msgid "Could not download the diagnostic events. Go back and try again."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:131
+msgid "Confirm that you want to clear the diagnostic events."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:138
+msgid "Could not return to the diagnostics page. Open Enhanced Search settings to see the current events."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:157
+msgid "You do not have permission to manage search diagnostics."
+msgstr ""
+
+#: admin/class-alynt-es-diagnostics-admin.php:161
+msgid "Open Enhanced Search settings and use the diagnostics buttons to try again."
+msgstr ""
+
+#: admin/partials/diagnostics.php:15
+msgid "Search diagnostics"
+msgstr ""
+
+#. translators: 1: Maximum number of events. 2: Number of days.
+#: admin/partials/diagnostics.php:25
+#, php-format
+msgid "Records up to %1$d recent search failures for %2$d days. Search terms and request details are excluded."
+msgstr ""
+
+#. translators: 1: Plugin version. 2: WordPress version. 3: PHP version.
+#: admin/partials/diagnostics.php:35
+#, php-format
+msgid "Alynt Enhanced Search %1$s · WordPress %2$s · PHP %3$s"
+msgstr ""
+
+#: admin/partials/diagnostics.php:47
+msgid "Record search diagnostics"
+msgstr ""
+
+#: admin/partials/diagnostics.php:49
+msgid "Save diagnostics setting"
+msgstr ""
+
+#: admin/partials/diagnostics.php:53
+msgid "There are no recent diagnostic events."
+msgstr ""
+
+#: admin/partials/diagnostics.php:56
+msgid "Recent search diagnostic events"
+msgstr ""
+
+#: admin/partials/diagnostics.php:59
+msgid "Date and time (UTC)"
+msgstr ""
+
+#: admin/partials/diagnostics.php:60
+msgid "Severity"
+msgstr ""
+
+#: admin/partials/diagnostics.php:61
+msgid "Event"
+msgstr ""
+
+#: admin/partials/diagnostics.php:68
+msgctxt "diagnostic severity"
+msgid "Error"
+msgstr ""
+
+#: admin/partials/diagnostics.php:68
+msgctxt "diagnostic severity"
+msgid "Warning"
+msgstr ""
+
+#: admin/partials/diagnostics.php:77
+msgid "Download diagnostic events (JSON)"
+msgstr ""
+
+#: admin/partials/diagnostics.php:84
+msgid "Clear all recorded search diagnostic events"
+msgstr ""
+
+#: admin/partials/diagnostics.php:86
+msgid "Clear diagnostic events"
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:28
+msgid "Color for the search icon."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:38
+msgid "Background color for the search page container."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:48
+msgid "Text color for the main search title."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:58
+msgid "Background color for toggle pills."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:68
+msgid "Text color for toggle pills."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:78
+msgid "Background color for active toggle pills."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:88
+msgid "Text color for active toggle pills."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:98
+msgid "Border color for result cards and card images."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:108
+msgid "Text color for card titles."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:118
+msgid "Background color for card excerpt container."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:128
+msgid "Text color for card excerpts."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:138
+msgid "Border color for category tags."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:148
+msgid "Text color for category tags."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:158
+msgid "Background color for category tags."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:168
+msgid "Background color for product images."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:178
+msgid "Background color for result cards."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:188
+msgid "Background color for pagination items."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:198
+msgid "Text color for pagination items."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:208
+msgid "Background color for current pagination item."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:218
+msgid "Text color for current pagination item."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:228
+msgid "Border color for pagination items."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:238
+msgid "Border color for search form."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:248
+msgid "Background color for search form."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:258
+msgid "Background color for search submit button."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:268
+msgid "Background color for search submit button on hover."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:278
+msgid "Text color for search submit button."
+msgstr ""
+
+#: admin/trait-alynt-es-admin-color-fields.php:288
+msgid "Text color for search submit button on hover."
+msgstr ""
+
+#. translators: %s: Description of the color setting.
+#: admin/trait-alynt-es-admin-color-fields.php:307
+#, php-format
+msgid "Choose color. %s"
+msgstr ""
+
+#: alynt-enhanced-search.php:33
+msgid "Alynt Enhanced Search requires WordPress 6.0 and PHP 7.4 or newer. Upgrade your site to use the plugin."
+msgstr ""
+
+#: includes/class-alynt-es-ajax-handler.php:67
+#: includes/class-alynt-es-assets.php:70
+msgid "Your session expired. Refresh the page and try your search again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:61
+msgid "We could not complete your search. Please try again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:62
+msgid "Search is temporarily unavailable. Please try again in a moment."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:63
+msgid "Could not connect to search. Check your connection and try again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:64
+msgid "You are offline. Reconnect and try again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:65
+#: includes/class-alynt-es-search-access.php:60
+msgid "Too many searches. Wait up to a minute, then submit your search again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:66
+#: includes/class-alynt-es-search-access.php:33
+msgid "Your account cannot use this search. Contact the site administrator if you need access."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:67
+#: templates/search-result-cards.php:26
+msgid "There are no searchable content types in this category."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:68
+#: templates/search-result-cards.php:30
+msgid "There are no results on this page. Go back to the first page to continue your search."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:69
+msgid "Search is taking longer than expected. Please try again."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:71
+#: templates/search-result-cards.php:21
+msgid "Try again"
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:72
+#: templates/search-results.php:74
+msgid "Searching..."
+msgstr ""
+
+#. translators: %s: Search term.
+#: includes/class-alynt-es-assets.php:74
+#: templates/search-result-cards.php:38
+#, php-format
+msgid "No results found for \"%s\". Try different keywords."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:75
+#: templates/search-result-cards.php:15
+msgid "Enter a search term to find content."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:138
+msgid "Please enter a six-digit hex color like #1a2b3c."
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:139
+msgid "You have unsaved changes. Leave this page without saving?"
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:140
+msgid "Saving settings…"
+msgstr ""
+
+#: includes/class-alynt-es-assets.php:141
+msgid "Clearing diagnostic events…"
+msgstr ""
+
+#: includes/class-alynt-es-diagnostics.php:127
+msgid "WordPress could not complete a search query."
+msgstr ""
+
+#: includes/class-alynt-es-diagnostics.php:128
+msgid "Search results could not be cached."
+msgstr ""
+
+#: includes/class-alynt-es-diagnostics.php:129
+msgid "The search page could not send cache-control headers because output had already started."
+msgstr ""
+
+#: includes/class-alynt-es-diagnostics.php:130
+msgid "The search request count could not be updated."
+msgstr ""
+
+#: includes/class-alynt-es-diagnostics.php:131
+msgid "Cached search results could not be registered for cleanup."
+msgstr ""
+
+#: includes/class-alynt-es-search-access.php:52
+#: includes/class-search-query-service.php:248
+msgid "We could not load search results. Please try again."
+msgstr ""
+
+#: includes/class-pagination-builder.php:41
+msgid "Back to first page"
+msgstr ""
+
+#: includes/class-pagination-builder.php:81
+msgid "Previous page"
+msgstr ""
+
+#. translators: %d: Search results page number.
+#: includes/class-pagination-builder.php:159
+#, php-format
+msgid "Page %d"
+msgstr ""
+
+#: includes/class-pagination-builder.php:180
+msgid "Next page"
+msgstr ""
+
+#. translators: %s: Localized number of search results.
+#: includes/class-search-query-service.php:187
+#, php-format
+msgid "%s result found"
+msgid_plural "%s results found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: public/class-shortcode.php:67
+#: public/class-shortcode.php:115
+msgctxt "search link action"
+msgid "Search"
+msgstr ""
+
+#: templates/search-results.php:26
+msgid "Looking for Something?"
+msgstr ""
+
+#: templates/search-results.php:32
+msgid "Products"
+msgstr ""
+
+#: templates/search-results.php:33
+msgid "General content"
+msgstr ""
+
+#: templates/search-results.php:37
+msgid "Search type"
+msgstr ""
+
+#: templates/search-results.php:51
+msgctxt "search form landmark label"
+msgid "Search"
+msgstr ""
+
+#: templates/search-results.php:58
+msgid "Search..."
+msgstr ""
+
+#: templates/search-results.php:60
+msgid "Search query"
+msgstr ""
+
+#: templates/search-results.php:63
+msgid "Submit search"
+msgstr ""
+
+#: templates/search-results.php:77
+msgid "Search results"
+msgstr ""
+
+#: templates/search-results.php:82
+msgid "Search results pagination"
+msgstr ""
+
+#: uninstall.php:193
+msgid "Alynt Enhanced Search could not finish removing its data. Check your site storage and retry deleting the plugin."
+msgstr ""

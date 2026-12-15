@@ -3,83 +3,179 @@ name: Build Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Published release tag to retry, such as v1.3.0
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  PLUGIN_SLUG: alynt-enhanced-search
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag_name }}
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -cnotmatch '\Av[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?\z') {
+            throw 'Use an exact release tag such as v1.3.0.'
+          }
+
+      - name: Checkout release tag
         uses: actions/checkout@v7
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.1'
-          tools: composer:v2
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
 
-      - name: Setup Node.js
+      - name: Check published release and package version
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:RELEASE_TAG.Substring(1)
+          $php = Get-Content -LiteralPath "$env:PLUGIN_SLUG.php" -Raw
+          $readme = Get-Content -LiteralPath readme.txt -Raw
+          $package = Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json
+          $lock = Get-Content -LiteralPath package-lock.json -Raw | ConvertFrom-Json -AsHashtable
+          $versions = @(
+            [regex]::Match($php, '(?m)^\s*\*\s*Version:\s*([^\r\n]+)').Groups[1].Value.Trim()
+            [regex]::Match($php, "define\(\s*'ALYNT_ES_VERSION',\s*'([^']+)'\s*\)").Groups[1].Value
+            [regex]::Match($readme, '(?m)^Stable tag:\s*([^\r\n]+)').Groups[1].Value.Trim()
+            $package.version
+            $lock.version
+            $lock.packages[''].version
+          )
+          if (@($versions | Where-Object { $_ -cne $version }).Count -ne 0) {
+            throw "Version metadata does not match $env:RELEASE_TAG."
+          }
+
+          $metadata = gh release view "$env:RELEASE_TAG" --repo "$env:GITHUB_REPOSITORY" --json 'tagName,isDraft,assets'
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Could not read the published release.'
+          }
+          $release = ($metadata -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($release.tagName -cne $env:RELEASE_TAG -or $release.isDraft -ne $false -or $release.assets -isnot [array]) {
+            throw 'The requested release must be published before packaging.'
+          }
+
+          $assetName = "$env:PLUGIN_SLUG-$env:RELEASE_TAG.zip"
+          if ($release.assets.name -icontains $assetName) {
+            Write-Host "Keeping the existing release asset: $assetName"
+            'build=false' >> $env:GITHUB_OUTPUT
+          } else {
+            'build=true' >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Set up Node.js
+        if: steps.release.outputs.build == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: '20'
+          cache: npm
 
-      - name: Install Composer dependencies (production)
-        run: composer install --no-dev --optimize-autoloader --no-interaction
+      - name: Install locked npm dependencies
+        if: steps.release.outputs.build == 'true'
+        run: npm ci
 
-      - name: Check for package.json and install npm dependencies
-        run: |
-          if [ -f "package.json" ]; then
-            npm install
-            npm run build || echo "No build script, skipping"
-          else
-            echo "No package.json found, skipping npm steps"
-          fi
+      - name: Build runtime assets
+        if: steps.release.outputs.build == 'true'
+        run: npm run build
 
       - name: Create plugin zip
         id: package
+        if: steps.release.outputs.build == 'true'
+        shell: pwsh
         run: |
-          PLUGIN_SLUG="alynt-enhanced-search"
-          VERSION="${{ github.event.release.tag_name }}"
+          $requiredFiles = @(
+            "$env:PLUGIN_SLUG.php"
+            'LICENSE'
+            'readme.txt'
+            'uninstall.php'
+            'includes/class-alynt-es-loader.php'
+            'templates/search.php'
+            'assets/dist/admin/index.js'
+            'assets/dist/admin/index.css'
+            'assets/dist/frontend/index.js'
+            'assets/dist/frontend/index.css'
+          )
+          foreach ($path in $requiredFiles) {
+            if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing runtime file: $path"
+            }
+          }
 
-          mkdir -p build/${PLUGIN_SLUG}
+          # Keep the archive outside the checkout and include only runtime files.
+          $runtime = [ordered]@{
+            admin       = '\.php$'
+            includes    = '\.php$'
+            public      = '\.php$'
+            templates   = '\.php$'
+            'assets/css'  = '\.css$'
+            'assets/js'   = '\.js$'
+            'assets/dist' = '\.(?:css|js)$'
+            languages     = '\.(?:po|mo|pot|json|l10n\.php)$'
+          }
+          $files = @($requiredFiles | Where-Object { $_ -notmatch '/' })
+          foreach ($directory in $runtime.Keys) {
+            if (!(Test-Path -LiteralPath $directory -PathType Container)) {
+              continue
+            }
+            $runtimeRoot = Get-Item -LiteralPath $directory
+            if ($runtimeRoot.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+              throw "Runtime directory is a symbolic link: $directory"
+            }
+            $files += Get-ChildItem -LiteralPath $directory -Recurse -File | ForEach-Object {
+              $path = (Resolve-Path -LiteralPath $_.FullName -Relative).Substring(2).Replace('\', '/')
+              if ($path -match $runtime[$directory] -and
+                  $path -notmatch '(?:^|/)(?:[._]|tests?/|fixtures?/|node_modules/|vendor/|coverage/|build/)') {
+                $path
+              }
+            }
+          }
 
-          rsync -av --exclude='.git' \
-                    --exclude='.github' \
-                    --exclude='node_modules' \
-                    --exclude='tests' \
-                    --exclude='scripts' \
-                    --exclude='docs' \
-                    --exclude='assets/src' \
-                    --exclude='.gitignore' \
-                    --exclude='.gitattributes' \
-                    --exclude='.phpcs.xml' \
-                    --exclude='.eslintrc.json' \
-                    --exclude='phpunit.xml' \
-                    --exclude='phpunit.xml.dist' \
-                    --exclude='composer.json' \
-                    --exclude='composer.lock' \
-                    --exclude='composer.phar' \
-                    --exclude='package.json' \
-                    --exclude='package-lock.json' \
-                    --exclude='deploy.sh' \
-                    --exclude='README.md' \
-                    --exclude='CHANGELOG.md' \
-                    --exclude='GRIDPANE-CACHE-EXCLUSION.md' \
-                    --exclude='*.map' \
-                    --exclude='RELEASE-*.md' \
-                    ./ build/${PLUGIN_SLUG}/
+          $zip = Join-Path $env:RUNNER_TEMP "$env:PLUGIN_SLUG-$env:RELEASE_TAG.zip"
+          $archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+          try {
+            foreach ($path in ($files | Sort-Object -Unique)) {
+              $source = Get-Item -LiteralPath $path
+              if ($source.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "Runtime file is a symbolic link: $path"
+              }
+              $entry = "$env:PLUGIN_SLUG/$path"
+              [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $source.FullName, $entry) | Out-Null
+            }
 
-          cd build
-          zip -r ${PLUGIN_SLUG}-${VERSION}.zip ${PLUGIN_SLUG}
+            foreach ($path in $requiredFiles) {
+              if ($files -cnotcontains $path) {
+                throw "Missing package entry: $path"
+              }
+            }
+          } finally {
+            $archive.Dispose()
+          }
+          "zip_file=$zip" >> $env:GITHUB_OUTPUT
 
-          echo "zip_file=build/${PLUGIN_SLUG}-${VERSION}.zip" >> "$GITHUB_OUTPUT"
-
-      - name: Upload release asset
-        uses: softprops/action-gh-release@v3
-        with:
-          files: ${{ steps.package.outputs.zip_file }}
+      - name: Upload missing release asset
+        if: steps.release.outputs.build == 'true'
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIP_FILE: ${{ steps.package.outputs.zip_file }}
+        run: |
+          gh release upload "$env:RELEASE_TAG" "$env:ZIP_FILE" --repo "$env:GITHUB_REPOSITORY"
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Release asset upload failed.'
+          }

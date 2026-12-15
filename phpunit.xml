@@ -6,10 +6,12 @@
     colors="true"
     failOnRisky="true"
     failOnWarning="true"
+    cacheResult="false"
 >
     <testsuites>
         <testsuite name="Alynt Enhanced Search Tests">
             <directory suffix=".php">tests/</directory>
+            <exclude>tests/runtime</exclude>
         </testsuite>
     </testsuites>
 

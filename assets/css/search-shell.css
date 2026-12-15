@@ -2,35 +2,6 @@
  * Alynt Enhanced Search - Shell Styles
  */
 
-.alynt-es-search-page * {
-    box-sizing: border-box;
-}
-
-.alynt-es-search-page {
-    font-family: inherit;
-    color: #000000;
-    line-height: 1.6;
-}
-
-.alynt-es-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 4rem 1rem;
-}
-
-.alynt-es-header {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-
-.alynt-es-main-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #000000;
-    margin: 0;
-    line-height: 1.2;
-}
-
 .alynt-es-shortcode-wrapper {
     display: inline-flex;
     align-items: center;
@@ -86,26 +57,18 @@
     height: 24px;
 }
 
-.ct-header [data-id="widget-area-1"] {
-    display: flex;
-    align-items: center;
-    height: 100%;
-}
-
-.ct-header [data-id="widget-area-1"] .ct-widget,
-.ct-header [data-id="widget-area-1"] .widget_block,
-.ct-header [data-id="widget-area-1"] p,
+.ct-header [data-id="widget-area-1"]:has(.alynt-es-shortcode-wrapper),
+.ct-header [data-id="widget-area-1"] .ct-widget:has(.alynt-es-shortcode-wrapper),
+.ct-header [data-id="widget-area-1"] .widget_block:has(.alynt-es-shortcode-wrapper),
+.ct-header [data-id="widget-area-1"] p:has(.alynt-es-shortcode-wrapper),
 .ct-header .alynt-es-shortcode-wrapper {
     display: flex;
     align-items: center;
     height: 100%;
 }
 
-.ct-header [data-id="widget-area-1"] .ct-widget {
-    margin: 0;
-}
-
-.ct-header [data-id="widget-area-1"] p {
+.ct-header [data-id="widget-area-1"] .ct-widget:has(.alynt-es-shortcode-wrapper),
+.ct-header [data-id="widget-area-1"] p:has(.alynt-es-shortcode-wrapper) {
     margin: 0;
 }
 
@@ -136,6 +99,14 @@
 .ct-header .alynt-es-search-icon svg {
     width: 32px;
     height: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alynt-es-search-button,
+    .alynt-es-search-icon,
+    .ct-header .alynt-es-search-icon {
+        transition: none;
+    }
 }
 
 @media (max-width: 999px) {

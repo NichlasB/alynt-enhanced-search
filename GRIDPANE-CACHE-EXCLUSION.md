@@ -1,74 +1,32 @@
 # GridPane Cache Exclusion Instructions
 
-To ensure the Alynt Enhanced Search plugin works correctly with GridPane's caching system, you need to exclude the search page from server-side caching.
+Exclude WordPress search responses from page caching so visitors get current results and a fresh search nonce.
 
-## Method 1: Exclude Search Pages (Recommended)
+## Routes to check
 
-Add the following to your site's Nginx configuration in GridPane:
+- A query-string search like `/?s=example`. Match the `s` query parameter in the page-cache rule, including when other query parameters are present.
+- Any pretty search path configured on the site, such as `/search/example/`.
+- POST requests to `/wp-admin/admin-ajax.php` used for live search. Confirm your cache already bypasses these requests or use GridPane’s supported cache exclusion settings.
 
-```nginx
-# Exclude search pages from caching
-location ~* /\?s= {
-    set $skip_cache 1;
-}
+Nginx `location` rules match the request path. Query strings require a cache rule that can inspect request parameters. See the [GridPane knowledge base](https://gridpane.com/kb/) for the configuration method that applies to your site’s cache setup.
 
-location ~* /search/ {
-    set $skip_cache 1;
-}
-```
+## Cache headers
 
-## Method 2: Exclude AJAX Endpoints
+The plugin sends these headers when WordPress processes a search request through `send_headers` and headers are still available.
 
-If you prefer to only exclude the AJAX endpoints, add this instead:
-
-```nginx
-# Exclude Enhanced Search AJAX from caching
-location ~* /wp-admin/admin-ajax\.php {
-    if ($request_body ~* "action=alynt_es_search") {
-        set $skip_cache 1;
-    }
-}
-```
-
-## How to Apply in GridPane
-
-1. **Log into your GridPane control panel**
-2. **Navigate to your site**
-3. **Go to Nginx → Custom Config**
-4. **Add the configuration above to your custom Nginx config**
-5. **Click "Update Nginx Config"**
-6. **Test the search functionality**
-
-## Additional Cache Headers
-
-The plugin automatically adds the following cache-busting headers to search pages:
-
-```
+```http
 Cache-Control: no-cache, no-store, must-revalidate
 Pragma: no-cache
 Expires: 0
 ```
 
-## Redis Object Cache Compatibility
+A page-cache hit can be served before WordPress runs. Check repeated requests with the cache’s response headers as well as the plugin’s headers.
 
-The plugin uses WordPress transients for short-term result caching (30 seconds), which works seamlessly with GridPane's Redis Object Caching. This provides a good balance between performance and real-time results.
+## Verify the exclusion
 
-## Testing Cache Exclusion
+1. Open a logged-out session and visit a query-string search twice. Test the pretty search path too if the site uses one.
+2. In your browser’s Network panel, inspect the search page headers and confirm your page cache reports a bypass.
+3. Edit the search term and confirm the POST to `admin-ajax.php` returns current results. Follow a pagination link and check the new results.
+4. If testing immediately after a cache rule change, purge the affected cached search URLs before repeating the checks.
 
-To verify the cache exclusion is working:
-
-1. **Perform a search on your site**
-2. **Check the response headers** (using browser dev tools)
-3. **Look for the cache-control headers mentioned above**
-4. **Verify that search results update immediately when you modify content**
-
-## Troubleshooting
-
-If search results appear cached:
-
-1. **Verify the Nginx configuration is applied correctly**
-2. **Clear all caches (Redis + Nginx)**
-3. **Check that the custom headers are being sent**
-4. **Contact GridPane support if issues persist**
-
-For more information about GridPane cache exclusions, see: https://gridpane.com/kb/exclude-a-page-from-server-caching/
+Each AJAX search runs a fresh WordPress query. Redis or another persistent object cache can still store short-lived request counters and optional diagnostics.

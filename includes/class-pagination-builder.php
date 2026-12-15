@@ -7,8 +7,8 @@
  * @since      1.0.0
  */
 
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 /**
@@ -30,101 +30,154 @@ class Alynt_ES_Pagination_Builder {
 	 *
 	 * @return array Pagination data including page links, previous/next buttons, and total pages.
 	 */
-    public function build($current_page, $per_page, $total_posts) {
-        $total_pages = (int) ceil($total_posts / $per_page);
+	public function build( $current_page, $per_page, $total_posts ) {
+		$total_pages = min( Alynt_ES_Search_Settings::MAX_PAGE, (int) ceil( $total_posts / $per_page ) );
 
-        if ($total_pages <= 1) {
-            return array();
-        }
+		if ( $current_page > max( 1, $total_pages ) ) {
+			return array(
+				array(
+					'type'    => 'page',
+					'page'    => 1,
+					'text'    => __( 'Back to first page', 'alynt-enhanced-search' ),
+					'current' => false,
+				),
+			);
+		}
 
-        $pagination = array();
-        $range = 2;
-        $start = max(1, $current_page - $range);
-        $end = min($total_pages, $current_page + $range);
+		if ( $total_pages <= 1 ) {
+			return array();
+		}
 
-        $this->append_previous_link($pagination, $current_page);
-        $this->append_leading_pages($pagination, $start);
-        $this->append_page_window($pagination, $start, $end, $current_page);
-        $this->append_trailing_pages($pagination, $end, $total_pages);
-        $this->append_next_link($pagination, $current_page, $total_pages);
+		$pagination = array();
+		$range      = 2;
+		$start      = max( 1, $current_page - $range );
+		$end        = min( $total_pages, $current_page + $range );
 
-        return $pagination;
-    }
+		$this->append_previous_link( $pagination, $current_page );
+		$this->append_leading_pages( $pagination, $start );
+		$this->append_page_window( $pagination, $start, $end, $current_page );
+		$this->append_trailing_pages( $pagination, $end, $total_pages );
+		$this->append_next_link( $pagination, $current_page, $total_pages );
 
-    private function append_previous_link(&$pagination, $current_page) {
-        if ($current_page <= 1) {
-            return;
-        }
+		return $pagination;
+	}
 
-        $pagination[] = array(
-            'type' => 'prev',
-            'page' => $current_page - 1,
-            'text' => '‹',
-            'aria_label' => __('Previous page', 'alynt-enhanced-search')
-        );
-    }
+	/**
+	 * Appends the previous-page link when there is a previous page.
+	 *
+	 * @param array $pagination   Pagination items being assembled.
+	 * @param int   $current_page Current page number.
+	 * @return void
+	 */
+	private function append_previous_link( &$pagination, $current_page ) {
+		if ( $current_page <= 1 ) {
+			return;
+		}
 
-    private function append_leading_pages(&$pagination, $start) {
-        if ($start <= 1) {
-            return;
-        }
+		$pagination[] = array(
+			'type'       => 'prev',
+			'page'       => $current_page - 1,
+			'text'       => '‹',
+			'aria_label' => __( 'Previous page', 'alynt-enhanced-search' ),
+		);
+	}
 
-        $pagination[] = array(
-            'type' => 'page',
-            'page' => 1,
-            'text' => '1',
-            'current' => false
-        );
+	/**
+	 * Appends the first page and any gap before the visible range.
+	 *
+	 * @param array $pagination Pagination items being assembled.
+	 * @param int   $start      First page in the visible range.
+	 * @return void
+	 */
+	private function append_leading_pages( &$pagination, $start ) {
+		if ( $start <= 1 ) {
+			return;
+		}
 
-        if ($start > 2) {
-            $pagination[] = array(
-                'type' => 'ellipsis',
-                'text' => '...'
-            );
-        }
-    }
+		$pagination[] = $this->build_page_item( 1 );
 
-    private function append_page_window(&$pagination, $start, $end, $current_page) {
-        for ($page_number = $start; $page_number <= $end; $page_number++) {
-            $pagination[] = array(
-                'type' => 'page',
-                'page' => $page_number,
-                'text' => (string) $page_number,
-                'current' => ($page_number === $current_page)
-            );
-        }
-    }
+		if ( $start > 2 ) {
+			$pagination[] = array(
+				'type' => 'ellipsis',
+				'text' => '...',
+			);
+		}
+	}
 
-    private function append_trailing_pages(&$pagination, $end, $total_pages) {
-        if ($end >= $total_pages) {
-            return;
-        }
+	/**
+	 * Appends the pages around the current page.
+	 *
+	 * @param array $pagination   Pagination items being assembled.
+	 * @param int   $start        First page in the visible range.
+	 * @param int   $end          Last page in the visible range.
+	 * @param int   $current_page Current page number.
+	 * @return void
+	 */
+	private function append_page_window( &$pagination, $start, $end, $current_page ) {
+		for ( $page_number = $start; $page_number <= $end; $page_number++ ) {
+			$pagination[] = $this->build_page_item( $page_number, $page_number === $current_page );
+		}
+	}
 
-        if ($end < $total_pages - 1) {
-            $pagination[] = array(
-                'type' => 'ellipsis',
-                'text' => '...'
-            );
-        }
+	/**
+	 * Appends any gap and the last page after the visible range.
+	 *
+	 * @param array $pagination  Pagination items being assembled.
+	 * @param int   $end         Last page in the visible range.
+	 * @param int   $total_pages Total number of available pages.
+	 * @return void
+	 */
+	private function append_trailing_pages( &$pagination, $end, $total_pages ) {
+		if ( $end >= $total_pages ) {
+			return;
+		}
 
-        $pagination[] = array(
-            'type' => 'page',
-            'page' => $total_pages,
-            'text' => (string) $total_pages,
-            'current' => false
-        );
-    }
+		if ( $end < $total_pages - 1 ) {
+			$pagination[] = array(
+				'type' => 'ellipsis',
+				'text' => '...',
+			);
+		}
 
-    private function append_next_link(&$pagination, $current_page, $total_pages) {
-        if ($current_page >= $total_pages) {
-            return;
-        }
+		$pagination[] = $this->build_page_item( $total_pages );
+	}
 
-        $pagination[] = array(
-            'type' => 'next',
-            'page' => $current_page + 1,
-            'text' => '›',
-            'aria_label' => __('Next page', 'alynt-enhanced-search')
-        );
-    }
+	/**
+	 * Builds a numbered control with a descriptive accessible name.
+	 *
+	 * @param int  $page    Page number.
+	 * @param bool $current Whether the page is currently displayed.
+	 * @return array
+	 */
+	private function build_page_item( $page, $current = false ) {
+		return array(
+			'type'       => 'page',
+			'page'       => $page,
+			'text'       => (string) $page,
+			'current'    => $current,
+			/* translators: %d: Search results page number. */
+			'aria_label' => sprintf( __( 'Page %d', 'alynt-enhanced-search' ), $page ),
+		);
+	}
+
+	/**
+	 * Appends the next-page link when more results are available.
+	 *
+	 * @param array $pagination   Pagination items being assembled.
+	 * @param int   $current_page Current page number.
+	 * @param int   $total_pages  Total number of available pages.
+	 * @return void
+	 */
+	private function append_next_link( &$pagination, $current_page, $total_pages ) {
+		if ( $current_page >= $total_pages ) {
+			return;
+		}
+
+		$pagination[] = array(
+			'type'       => 'next',
+			'page'       => $current_page + 1,
+			'text'       => '›',
+			'aria_label' => __( 'Next page', 'alynt-enhanced-search' ),
+		);
+	}
 }

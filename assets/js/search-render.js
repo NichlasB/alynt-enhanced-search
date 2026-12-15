@@ -1,48 +1,69 @@
 (function($, window) {
     'use strict';
 
+    function renderResultCards(data, $results, config, utils) {
+        const $grid = $('<div class="alynt-es-results-grid"></div>');
+
+        data.posts.forEach(function(post) {
+            $grid.append(window.alyntESRender.createResultCard(post, config, utils));
+        });
+
+        $results.append($grid);
+
+        if (data.search_term && data.search_term.length > 0) {
+            window.alyntESRender.highlightSearchTerms($grid, data.search_term, utils);
+        }
+    }
+
+    function takeFocusOrigin() {
+        const state = window.alyntESState;
+        const moveFocus = state.focusOrigin && document.activeElement === state.focusOrigin;
+        state.focusOrigin = null;
+        return moveFocus;
+    }
+
     window.alyntESRender = {
+        announce: function(message) {
+            $('.alynt-es-search-status').text(message || '');
+        },
         renderResults: function(data) {
             const state = window.alyntESState;
             const config = window.alyntESConfig || {};
             const utils = window.alyntESUtils;
             const $results = $('.alynt-es-results');
             const $pagination = $('.alynt-es-pagination');
+            const moveFocus = takeFocusOrigin();
+            let message = data.result_count_text;
 
             $results.empty();
             $pagination.empty();
 
-            if (data.posts && data.posts.length > 0) {
-                const $grid = $('<div class="alynt-es-results-grid"></div>');
-
-                data.posts.forEach(function(post) {
-                    $grid.append(window.alyntESRender.createResultCard(post, config, utils));
-                });
-
-                $results.append($grid);
-
-                if (data.search_term && data.search_term.length > 0) {
-                    window.alyntESRender.highlightSearchTerms($grid, data.search_term, utils);
-                }
-
-                const resultText = data.total === 1
-                    ? config.i18n.oneResultFound
-                    : config.i18n.multipleResultsFound.replace('%d', data.total);
-                $results.prepend('<div class="screen-reader-text" aria-live="polite">' + resultText + '</div>');
+            if (data.unavailable) {
+                message = config.i18n.unavailable;
+                $results.append($('<div class="alynt-es-no-results">').append($('<p>').text(message)));
+            } else if (data.page_unavailable) {
+                message = config.i18n.pageUnavailable;
+                $results.append($('<div class="alynt-es-no-results">').append($('<p>').text(message)));
+            } else if (data.posts.length > 0) {
+                renderResultCards(data, $results, config, utils);
             } else if (state.currentQuery.length > 0) {
-                const noResultsText = config.i18n.noResults.replace('%s', utils.escapeHtml(state.currentQuery));
-                $results.html('<div class="alynt-es-no-results"><p>' + noResultsText + '</p></div>');
+                message = config.i18n.noResults.replace(/%%|%(?:1\$)?s/g, function(placeholder) {
+                    return placeholder === '%%' ? '%' : state.currentQuery;
+                });
+                $results.append($('<div class="alynt-es-no-results">').append($('<p>').text(message)));
             } else {
-                $results.html('<div class="alynt-es-no-query"><p>' + config.i18n.noQuery + '</p></div>');
+                message = config.i18n.noQuery;
+                $results.append($('<div class="alynt-es-no-query">').append($('<p>').text(message)));
             }
 
             if (data.pagination && data.pagination.length > 0) {
                 window.alyntESRender.renderPagination(data.pagination);
             }
 
-            if (typeof window.alyntESState.afterRender === 'function') {
-                window.alyntESState.afterRender();
-                window.alyntESState.afterRender = null;
+            window.alyntESRender.announce(message);
+            if (moveFocus) {
+                const $target = $('.alynt-es-result-card, .alynt-es-pagination-item[data-page]').first();
+                ($target.length ? $target : $results).trigger('focus');
             }
         },
 
@@ -82,9 +103,9 @@
                 let $item;
 
                 if (item.type === 'ellipsis') {
-                    $item = $('<span class="alynt-es-pagination-item ellipsis">' + item.text + '</span>');
+                    $item = $('<span class="alynt-es-pagination-item ellipsis" aria-hidden="true">').text(item.text);
                 } else {
-                    $item = $('<button class="alynt-es-pagination-item" data-page="' + item.page + '">' + item.text + '</button>');
+                    $item = $('<button type="button" class="alynt-es-pagination-item">').attr('data-page', item.page).text(item.text);
 
                     if (item.current) {
                         $item.addClass('current').attr('aria-current', 'page');
@@ -102,14 +123,20 @@
         showError: function(message, showRetry) {
             const utils = window.alyntESUtils;
             const config = window.alyntESConfig || {};
-            let errorHtml = '<div class="alynt-es-error" role="alert"><p style="color: #d32f2f; text-align: center; padding: 2rem 2rem 1rem;">' + utils.escapeHtml(message) + '</p>';
+            const moveFocus = takeFocusOrigin();
+            let errorHtml = '<div class="alynt-es-error"><p>' + utils.escapeHtml(message) + '</p>';
 
             if (showRetry) {
-                errorHtml += '<p style="text-align: center; padding: 0 2rem 2rem;"><button type="button" class="alynt-es-retry button">' + utils.escapeHtml(config.i18n.retrySearch) + '</button></p>';
+                errorHtml += '<p><button type="button" class="alynt-es-retry button">' + utils.escapeHtml(config.i18n.retrySearch) + '</button></p>';
             }
 
             errorHtml += '</div>';
-            $('.alynt-es-results').html(errorHtml);
+            $('.alynt-es-pagination').empty();
+            const $results = $('.alynt-es-results').html(errorHtml);
+            window.alyntESRender.announce(message);
+            if (moveFocus) {
+                (showRetry ? $results.find('.alynt-es-retry') : $results).trigger('focus');
+            }
         },
 
         highlightSearchTerms: function($container, searchTerm, utils) {

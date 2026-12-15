@@ -1,5 +1,4 @@
 <?php
-// phpcs:ignoreFile WordPress.Files.FileName.InvalidClassFileName
 /**
  * Search query service for Alynt Enhanced Search.
  *
@@ -11,6 +10,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/class-alynt-es-search-query-clauses.php';
 
 /**
  * Handles search query execution and result assembly.
@@ -53,7 +54,7 @@ class Alynt_ES_Search_Query_Service {
 	 * @since 1.0.0
 	 *
 	 * @param string $query    The search query string.
-	 * @param string $type     Content type filter ('all', 'products', or a post type slug).
+	 * @param string $type     Search group. Use 'products' for products or 'general' for configured non-product types.
 	 * @param int    $page     Current page number.
 	 * @param int    $per_page Number of results per page.
 	 * @param array  $settings Current plugin settings.
@@ -72,7 +73,13 @@ class Alynt_ES_Search_Query_Service {
 			);
 		}
 
-		$args = $this->build_search_args( $query, $type, $page, $per_page, $settings );
+		$criteria = array(
+			'query'    => $query,
+			'type'     => $type,
+			'page'     => $page,
+			'per_page' => $per_page,
+		);
+		$args     = $this->build_search_args( $criteria, $settings );
 
 		if ( empty( $args['post_type'] ) ) {
 			return array(
@@ -80,6 +87,7 @@ class Alynt_ES_Search_Query_Service {
 				'pagination'  => array(),
 				'total'       => 0,
 				'search_term' => $query,
+				'unavailable' => true,
 			);
 		}
 
@@ -87,14 +95,14 @@ class Alynt_ES_Search_Query_Service {
 		add_filter( 'posts_orderby', array( $this, 'custom_search_orderby' ), 10, 2 );
 
 		try {
-			$search_query = $this->run_query( $args, 'search_results' );
+			$search_query = $this->run_query( $args );
 			if ( is_wp_error( $search_query ) ) {
 				return $search_query;
 			}
 
-			$total_posts = (int) $search_query->found_posts;
-
-			return $this->build_results_payload( $search_query, $query, $type, $page, $per_page, $total_posts, $settings );
+			return $this->build_results_payload( $search_query, $criteria, $settings );
+		} catch ( Throwable $throwable ) {
+			return $this->search_error();
 		} finally {
 			remove_filter( 'posts_search', array( $this, 'custom_search_filter' ), 10 );
 			remove_filter( 'posts_orderby', array( $this, 'custom_search_orderby' ), 10 );
@@ -104,28 +112,25 @@ class Alynt_ES_Search_Query_Service {
 	/**
 	 * Builds the WordPress query arguments for a search request.
 	 *
-	 * @param string $query    Sanitized search query.
-	 * @param string $type     Requested search type.
-	 * @param int    $page     Current results page.
-	 * @param int    $per_page Results per page.
-	 * @param array  $settings Current plugin settings.
+	 * @param array $criteria Search term, type, page, and page size.
+	 * @param array $settings Current plugin settings.
 	 *
 	 * @return array
 	 */
-	private function build_search_args( $query, $type, $page, $per_page, $settings ) {
+	private function build_search_args( array $criteria, $settings ) {
 		$args = array(
-			's'                   => $query,
+			's'                   => $criteria['query'],
 			'alynt_es_search'     => true,
-			'post_type'           => $this->get_post_types_for_search( $type, $settings ),
+			'post_type'           => $this->get_post_types_for_search( $criteria['type'], $settings ),
 			'post_status'         => 'publish',
-			'posts_per_page'      => $per_page,
-			'paged'               => $page,
+			'posts_per_page'      => $criteria['per_page'],
+			'paged'               => $criteria['page'],
 			'suppress_filters'    => false,
 			'has_password'        => false,
 			'ignore_sticky_posts' => true,
 		);
 
-		if ( $type === 'products' && class_exists( 'WooCommerce' ) ) {
+		if ( $criteria['type'] === 'products' && class_exists( 'WooCommerce' ) ) {
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required to limit product searches to in-stock items.
 			$args['meta_query'] = array(
 				array(
@@ -143,33 +148,46 @@ class Alynt_ES_Search_Query_Service {
 	 * Builds the normalized API payload for a search result set.
 	 *
 	 * @param WP_Query $search_query Search query instance.
-	 * @param string   $query        Search term.
-	 * @param string   $type         Requested search type.
-	 * @param int      $page         Current results page.
-	 * @param int      $per_page     Results per page.
-	 * @param int      $total_posts  Total matching posts.
+	 * @param array    $criteria     Search term, type, page, and page size.
 	 * @param array    $settings     Current plugin settings.
 	 *
 	 * @return array
 	 */
-	private function build_results_payload( $search_query, $query, $type, $page, $per_page, $total_posts, $settings ) {
-		$results = array(
-			'posts'       => array(),
-			'pagination'  => $this->pagination_builder->build( $page, $per_page, $total_posts ),
-			'total'       => $total_posts,
-			'search_term' => $query,
+	private function build_results_payload( $search_query, array $criteria, $settings ) {
+		$total_posts      = (int) $search_query->found_posts;
+		$has_posts        = $search_query->have_posts();
+		$page_unavailable = ! $has_posts && $criteria['page'] > 1;
+		$results          = array(
+			'posts'            => array(),
+			'pagination'       => $this->pagination_builder->build( $criteria['page'], $criteria['per_page'], $page_unavailable ? 0 : $total_posts ),
+			'total'            => $total_posts,
+			'search_term'      => $criteria['query'],
+			'page_unavailable' => $page_unavailable,
 		);
 
-		if ( ! $search_query->have_posts() ) {
+		if ( ! $has_posts ) {
 			return $results;
 		}
 
-		while ( $search_query->have_posts() ) {
-			$search_query->the_post();
-			$results['posts'][] = $this->formatter->format_post_data( get_post(), $type, $settings );
+		try {
+			while ( $search_query->have_posts() ) {
+				$search_query->the_post();
+				$result = $this->formatter->format_post_data( get_post(), $criteria['type'], $settings );
+				if ( null !== $result ) {
+					$results['posts'][] = $result;
+				}
+			}
+		} finally {
+			wp_reset_postdata();
 		}
 
-		wp_reset_postdata();
+		if ( $results['posts'] ) {
+			$results['result_count_text'] = sprintf(
+				/* translators: %s: Localized number of search results. */
+				_n( '%s result found', '%s results found', $total_posts, 'alynt-enhanced-search' ),
+				number_format_i18n( $total_posts )
+			);
+		}
 
 		return $results;
 	}
@@ -183,7 +201,12 @@ class Alynt_ES_Search_Query_Service {
 	 * @return array
 	 */
 	private function get_post_types_for_search( $type, $settings ) {
-		$enabled_post_types = $settings['post_types'];
+		if ( empty( $settings['post_types'] ) || ! is_array( $settings['post_types'] ) ) {
+			return array();
+		}
+
+		$public_post_types  = get_post_types( array( 'public' => true ) );
+		$enabled_post_types = array_intersect( array_filter( $settings['post_types'], 'is_string' ), $public_post_types );
 
 		if ( $type === 'products' ) {
 			return array_values( array_intersect( $enabled_post_types, array( 'product' ) ) );
@@ -195,51 +218,37 @@ class Alynt_ES_Search_Query_Service {
 	/**
 	 * Executes a WordPress query and converts low-level failures into WP_Error objects.
 	 *
-	 * @param array  $args    Query arguments.
-	 * @param string $context Logging context.
-	 *
+	 * @param array $args Query arguments.
 	 * @return WP_Query|WP_Error
 	 */
-	private function run_query( $args, $context ) {
+	private function run_query( $args ) {
 		global $wpdb;
 
 		$wpdb->last_error = '';
 
-		try {
-			$query = new WP_Query( $args );
-		} catch ( Throwable $throwable ) {
-			$this->log_query_failure( $context, $throwable->getMessage() );
-
-			return new WP_Error(
-				'alynt_es_search_query_failed',
-				__( 'We could not load search results. Please refresh the page and try again.', 'alynt-enhanced-search' )
-			);
-		}
+		$query = new WP_Query( $args );
 
 		if ( ! empty( $wpdb->last_error ) ) {
-			$this->log_query_failure( $context, $wpdb->last_error );
-
-			return new WP_Error(
-				'alynt_es_search_query_failed',
-				__( 'We could not load search results. Please refresh the page and try again.', 'alynt-enhanced-search' )
-			);
+			return $this->search_error();
 		}
 
 		return $query;
 	}
 
 	/**
-	 * Logs a search-query failure for debugging purposes.
+	 * Reports a query or result preparation failure without exposing details.
 	 *
-	 * @param string $context Failure context label.
-	 * @param string $details Error details.
-	 *
-	 * @return void
+	 * @return WP_Error
 	 */
-	private function log_query_failure( $context, $details ) {
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Search query failures should be captured in site logs for diagnosis.
-		error_log( sprintf( '[Alynt Enhanced Search] Search query failed (%s): %s', $context, mb_substr( $details, 0, 200 ) ) );
+	private function search_error() {
+		Alynt_ES_Diagnostics::record( 'search_query_failed' );
+
+		return new WP_Error(
+			'alynt_es_search_query_failed',
+			__( 'We could not load search results. Please try again.', 'alynt-enhanced-search' )
+		);
 	}
+
 
 	/**
 	 * Filters the SQL WHERE clause to search post title and content.
@@ -254,30 +263,7 @@ class Alynt_ES_Search_Query_Service {
 	 * @return string Modified WHERE clause.
 	 */
 	public function custom_search_filter( $search, $wp_query ) {
-		global $wpdb;
-
-		if ( empty( $search ) || ! $wp_query->is_search() || ! $wp_query->get( 'alynt_es_search' ) ) {
-			return $search;
-		}
-
-		$search_term = $wp_query->get( 's' );
-
-		if ( empty( $search_term ) ) {
-			return $search;
-		}
-
-		$search_term = '%' . $wpdb->esc_like( $search_term ) . '%';
-
-		return $wpdb->prepare(
-			" AND (
-	            ({$wpdb->posts}.post_title LIKE %s) OR
-	            ({$wpdb->posts}.post_content LIKE %s) OR
-	            ({$wpdb->posts}.post_excerpt LIKE %s)
-	        )",
-			$search_term,
-			$search_term,
-			$search_term
-		);
+		return Alynt_ES_Search_Query_Clauses::custom_search_filter( $search, $wp_query );
 	}
 
 	/**
@@ -293,30 +279,6 @@ class Alynt_ES_Search_Query_Service {
 	 * @return string Modified ORDER BY clause.
 	 */
 	public function custom_search_orderby( $orderby, $wp_query ) {
-		global $wpdb;
-
-		if ( ! $wp_query->is_search() || ! $wp_query->get( 'alynt_es_search' ) ) {
-			return $orderby;
-		}
-
-		$search_term = $wp_query->get( 's' );
-
-		if ( empty( $search_term ) ) {
-			return $orderby;
-		}
-
-		$title_prefix_match   = $wpdb->esc_like( $search_term ) . '%';
-		$title_contains_match = '%' . $wpdb->esc_like( $search_term ) . '%';
-
-		return $wpdb->prepare(
-			"CASE
-                WHEN {$wpdb->posts}.post_title LIKE %s THEN 1
-                WHEN {$wpdb->posts}.post_title LIKE %s THEN 2
-                ELSE 3
-            END ASC,
-            {$wpdb->posts}.post_date DESC",
-			$title_prefix_match,
-			$title_contains_match
-		);
+		return Alynt_ES_Search_Query_Clauses::custom_search_orderby( $orderby, $wp_query );
 	}
 }

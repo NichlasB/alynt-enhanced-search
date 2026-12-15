@@ -28,6 +28,5 @@ class Alynt_ES_Deactivator {
 		require_once ALYNT_ES_PLUGIN_DIR . 'includes/class-alynt-es-search-cache-manager.php';
 
 		Alynt_ES_Search_Cache_Manager::clear_transients();
-		flush_rewrite_rules();
 	}
 }

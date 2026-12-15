@@ -42,6 +42,14 @@ class Alynt_ES_Search_Template_Loader {
 			return $template;
 		}
 
+		/**
+		 * Filters whether Alynt Enhanced Search supplies the bundled search template.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param bool   $override Whether to supply the bundled search template.
+		 * @param string $template Current search template path.
+		 */
 		if ( ! apply_filters( 'alynt_es_override_search_template', true, $template ) ) {
 			return $template;
 		}

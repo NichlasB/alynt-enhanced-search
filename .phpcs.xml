@@ -4,6 +4,22 @@
         <exclude name="WordPress.PHP.YodaConditions.NotYoda"/>
     </rule>
 
+    <!-- Legacy include paths are stable. Keep every other sniff active for these files. -->
+    <rule ref="WordPress.Files.FileName.InvalidClassFileName">
+        <exclude-pattern>*/admin/class-admin-settings-fields.php</exclude-pattern>
+        <exclude-pattern>*/admin/class-admin-settings-page.php</exclude-pattern>
+        <exclude-pattern>*/admin/class-admin-settings-registry.php</exclude-pattern>
+        <exclude-pattern>*/admin/class-admin-settings-sanitizer.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-admin-settings.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-pagination-builder.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-search-query-service.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-search-result-formatter.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-search-settings.php</exclude-pattern>
+        <exclude-pattern>*/includes/class-search-template.php</exclude-pattern>
+        <exclude-pattern>*/public/class-search-style-manager.php</exclude-pattern>
+        <exclude-pattern>*/public/class-shortcode.php</exclude-pattern>
+    </rule>
+
     <exclude-pattern>/vendor/</exclude-pattern>
     <exclude-pattern>/node_modules/</exclude-pattern>
     <exclude-pattern>/tests/</exclude-pattern>

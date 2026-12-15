@@ -6,6 +6,11 @@
     margin-bottom: 2rem;
 }
 
+.alynt-es-results:focus {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+}
+
 .alynt-es-results-grid {
     display: grid;
     gap: 1.5rem;
@@ -64,6 +69,7 @@
 
 .alynt-es-card-content {
     padding: 1rem .75rem;
+    overflow-wrap: anywhere;
 }
 
 .alynt-es-card-categories {
@@ -89,6 +95,8 @@
     font-weight: 600;
     margin: 0 0 1.25rem 0;
     line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
     color: #000000;
 }
 
@@ -150,6 +158,16 @@
     transition: all 0.2s ease;
 }
 
+a.alynt-es-pagination-item {
+    text-decoration: none;
+}
+
+.alynt-es-error {
+    color: #b42318;
+    text-align: center;
+    padding: 2rem;
+}
+
 .alynt-es-pagination-item:hover,
 .alynt-es-pagination-item:focus {
     background: #000000;
@@ -161,6 +179,8 @@
 .alynt-es-pagination-item.current {
     background: #000000;
     color: #ffffff;
+    font-weight: 700;
+    text-decoration: underline;
 }
 
 .alynt-es-pagination-item.ellipsis {

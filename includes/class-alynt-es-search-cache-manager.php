@@ -52,14 +52,16 @@ class Alynt_ES_Search_Cache_Manager {
 	 * @return void
 	 */
 	public static function register_cache_key( $cache_key ) {
-		$cache_keys = self::prune_cache_keys( self::get_cache_keys() );
-
-		if ( in_array( $cache_key, $cache_keys, true ) ) {
-			update_option( self::CACHE_KEYS_OPTION, $cache_keys, false );
+		if ( ! self::is_results_cache_key( $cache_key ) ) {
 			return;
 		}
 
-		$cache_keys[] = $cache_key;
+		$stored_keys = self::get_cache_keys();
+		$cache_keys  = self::prune_cache_keys( $stored_keys );
+
+		if ( ! in_array( $cache_key, $cache_keys, true ) ) {
+			$cache_keys[] = $cache_key;
+		}
 
 		if ( count( $cache_keys ) > self::MAX_CACHE_KEYS ) {
 			$stale_cache_keys = array_splice( $cache_keys, 0, count( $cache_keys ) - self::MAX_CACHE_KEYS );
@@ -69,7 +71,10 @@ class Alynt_ES_Search_Cache_Manager {
 			}
 		}
 
-		update_option( self::CACHE_KEYS_OPTION, $cache_keys, false );
+		if ( $stored_keys !== $cache_keys && ! update_option( self::CACHE_KEYS_OPTION, $cache_keys, false )
+			&& $cache_keys !== self::get_cache_keys() && class_exists( Alynt_ES_Diagnostics::class ) ) {
+			Alynt_ES_Diagnostics::record( 'cache_registry_failed' );
+		}
 	}
 
 	/**
@@ -97,18 +102,28 @@ class Alynt_ES_Search_Cache_Manager {
 	 *
 	 * @return array
 	 */
-	private static function get_cache_keys() {
+	public static function get_cache_keys() {
 		$cache_keys = get_option( self::CACHE_KEYS_OPTION, array() );
 
 		if ( ! is_array( $cache_keys ) ) {
 			return array();
 		}
 
-		return $cache_keys;
+		return array_values( array_filter( $cache_keys, array( self::class, 'is_results_cache_key' ) ) );
 	}
 
 	/**
-	 * Removes invalid or expired cache keys from the registry.
+	 * Checks whether a key uses the plugin's result-cache format.
+	 *
+	 * @param mixed $cache_key Cache key to check.
+	 * @return bool
+	 */
+	private static function is_results_cache_key( $cache_key ): bool {
+		return is_string( $cache_key ) && 1 === preg_match( '/\Aalynt_es_[a-f0-9]{32}\z/', $cache_key );
+	}
+
+	/**
+	 * Removes expired plugin cache keys from the registry.
 	 *
 	 * @param array $cache_keys Registered cache keys.
 	 *
@@ -118,10 +133,6 @@ class Alynt_ES_Search_Cache_Manager {
 		$active_cache_keys = array();
 
 		foreach ( $cache_keys as $registered_cache_key ) {
-			if ( ! is_string( $registered_cache_key ) || '' === $registered_cache_key ) {
-				continue;
-			}
-
 			if ( false !== get_transient( $registered_cache_key ) ) {
 				$active_cache_keys[] = $registered_cache_key;
 			}

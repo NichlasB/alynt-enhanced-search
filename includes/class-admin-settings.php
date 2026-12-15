@@ -7,8 +7,8 @@
  * @since      1.0.0
  */
 
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 /**
@@ -19,7 +19,12 @@ if (!defined('ABSPATH')) {
  */
 class Alynt_ES_Admin_Settings {
 
-    private $page;
+	/**
+	 * Owns the settings screen and its registered callbacks.
+	 *
+	 * @var Alynt_ES_Admin_Settings_Page
+	 */
+	private $page;
 
 	/**
 	 * Constructor. Initializes and wires the admin settings components.
@@ -28,16 +33,16 @@ class Alynt_ES_Admin_Settings {
 	 *
 	 * @param Alynt_ES_Admin_Settings_Page|null $page Admin settings page instance.
 	 */
-	public function __construct($page = null) {
-        if ($page instanceof Alynt_ES_Admin_Settings_Page) {
-            $this->page = $page;
-            return;
-        }
+	public function __construct( $page = null ) {
+		if ( $page instanceof Alynt_ES_Admin_Settings_Page ) {
+			$this->page = $page;
+			return;
+		}
 
-        $fields = new Alynt_ES_Admin_Settings_Fields();
-        $sanitizer = new Alynt_ES_Admin_Settings_Sanitizer();
-        $registry = new Alynt_ES_Admin_Settings_Registry($fields, $sanitizer);
+		$fields    = new Alynt_ES_Admin_Settings_Fields();
+		$sanitizer = new Alynt_ES_Admin_Settings_Sanitizer();
+		$registry  = new Alynt_ES_Admin_Settings_Registry( $fields, $sanitizer );
 
-        $this->page = new Alynt_ES_Admin_Settings_Page($registry);
-    }
+		$this->page = new Alynt_ES_Admin_Settings_Page( $registry );
+	}
 }

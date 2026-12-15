@@ -2,7 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-15
+
+### Added
+
+- Embed the full search interface with `[alynt_es_results]` in a theme or builder search template using the existing `alynt_es_override_search_template` filter.
+- Enable site-local search diagnostics from the settings page, download recent events as JSON, or clear them.
+- Use server-rendered results and pagination when JavaScript is unavailable.
+
+### Changed
+
+- Search requests use the current WordPress query and saved settings. Shared result caching was removed.
+- Result counts use WordPress plural rules and number formatting. Search updates announce loading, results, and errors to screen readers.
+- Uninstall removes plugin-owned settings, diagnostics, and discoverable temporary data in batches across multisite installations.
+
+### Fixed
+
+- Pagination and Retry use the visible search term. Stale result pages offer a link back to the first page.
+- Explicit searches for `0` use the plugin’s search and ranking rules. Results with missing permalinks are omitted.
+- AJAX, standalone, and embedded searches share a per-address limit with serialized counter updates.
+- Custom CSS uses the same validation when saving and rendering. Invalid new submissions preserve the previous saved CSS.
+- Improved keyboard focus, CSS editor navigation, default contrast, reduced-motion support, and mobile reflow.
 
 ## [1.2.1] - 2026-05-29
 
@@ -23,15 +43,12 @@ All notable changes to this project will be documented in this file.
 ## [1.1.0] - 2026-03-24
 
 ### Added
-- Cache manager for search result caching with configurable TTL
-- AJAX handler for async search operations without page reloads
-- Uninstall handler for clean plugin removal
+- Track cached search results for cleanup. The results used a 30-second lifetime.
 
 ### Changed
-- Refactor loader architecture with improved ES integration
-- Enhance query service with better result formatting
-- Improve admin settings sanitization
-- Update build workflow for improved releases
+- Reorganized the plugin loader, AJAX search, and result formatting.
+- Updated uninstall cleanup for settings and transients.
+- Improved admin settings validation and the release build workflow.
 
 ### Fixed
 - JavaScript assets updated for new search features

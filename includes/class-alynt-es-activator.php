@@ -28,6 +28,5 @@ class Alynt_ES_Activator {
 		require_once ALYNT_ES_PLUGIN_DIR . 'includes/class-search-settings.php';
 
 		add_option( 'alynt_es_settings', Alynt_ES_Search_Settings::get_defaults() );
-		flush_rewrite_rules();
 	}
 }

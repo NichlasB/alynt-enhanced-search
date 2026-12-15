@@ -47,4 +47,34 @@ if ( ! function_exists( 'trailingslashit' ) ) {
     }
 }
 
+if ( ! defined( 'DB_NAME' ) ) {
+    define( 'DB_NAME', 'alynt_test' );
+}
+
+if ( ! class_exists( 'WP_Error' ) ) {
+    class WP_Error {
+        private $code;
+        private $message;
+        private $data;
+
+        public function __construct( $code, $message, $data = null ) {
+            $this->code    = $code;
+            $this->message = $message;
+            $this->data    = $data;
+        }
+
+        public function get_error_code() {
+            return $this->code;
+        }
+
+        public function get_error_message() {
+            return $this->message;
+        }
+
+        public function get_error_data() {
+            return $this->data;
+        }
+    }
+}
+
 require_once PLUGIN_PATH . '/alynt-enhanced-search.php';

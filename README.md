@@ -4,35 +4,30 @@ A minimalistic, AJAX-powered search plugin for WordPress featuring a responsive 
 
 ## Features
 
-- **AJAX-powered search** — Live results without page reloads
-- **Responsive grid layout** — Configurable 1–5 column grid with CSS custom properties
-- **Content-type filtering** — Toggle pills to filter between all results and products
-- **WooCommerce integration** — Display product results alongside standard post types; filters to in-stock products only
-- **Featured images** — Optional thumbnails for general posts and/or products
-- **Excerpt display** — Configurable excerpt length per result card
-- **Full color customization** — 26 color settings for every UI element, editable via color pickers in the admin
-- **Custom CSS field** — Inject additional styles without editing files
-- **Search result caching** — Transient-based cache (30 seconds) to reduce database load
-- **Custom search template** — Plugin-provided template overrides the active theme's search template
-- **Shortcode support** — Render a search trigger button or icon anywhere with `[alynt_es_search]`
+- **Live search** updates results as visitors type. The form and pagination also work without JavaScript.
+- **Responsive results** use a configurable grid with optional excerpts and thumbnails.
+- **WooCommerce search** offers a toggle between general content and in-stock products when products are enabled.
+- **Layout and colors** can be adjusted through 27 color settings and a search-page CSS editor.
+- **Shortcodes** insert a search trigger or embed the full results interface in a theme or builder.
+- **Search diagnostics** can record and export recent failures for troubleshooting.
 
 ## Requirements
 
 - **WordPress:** 6.0 or later
 - **PHP:** 7.4 or later
-- **WooCommerce:** Optional. Install to enable product search and filtering.
+- **WooCommerce:** Optional. Activate it and include **Products** in the search post types to display the product toggle.
 
 ## Installation
 
-1. Upload the `alynt-enhanced-search` folder to `/wp-content/plugins/`
-2. Activate the plugin through **Plugins > Installed Plugins** in the WordPress admin
-3. Configure settings under **Settings > Enhanced Search**
+1. In WordPress, choose **Plugins > Add New Plugin > Upload Plugin** and upload the release ZIP. For a manual install, extract the `alynt-enhanced-search` folder into `wp-content/plugins/`.
+2. Activate **Alynt Enhanced Search** through **Plugins > Installed Plugins**.
+3. Open **Settings > Enhanced Search** to choose content types and adjust the layout.
 
 ## Usage
 
 ### Search Page
 
-The plugin automatically replaces the active theme's search results template (`search.php`) with its own AJAX-powered template. Navigate to your site's search results page (e.g. `/?s=query`) to see it in action.
+By default the plugin supplies the search results template and uses the active theme’s header and footer. Visit a WordPress search URL such as `/?s=query`. Live search starts after three characters. Visitors can submit shorter terms with the search button or Enter.
 
 ### Shortcode
 
@@ -54,6 +49,10 @@ Use the shortcode to add a search trigger anywhere:
 
 Clicking the button or icon takes the user to the WordPress search results page.
 
+### Embed search results in a custom template
+
+For a theme or builder such as Builderius, create a template assigned to WordPress search results and place `[alynt_es_results]` in its main content area once. The surrounding template supplies the header, footer, and main landmark. Keep that template active and use the [template override filter](docs/HOOKS.md#alynt_es_override_search_template) to let it render the search route.
+
 ## Configuration
 
 Navigate to **Settings > Enhanced Search** in the WordPress admin.
@@ -64,7 +63,7 @@ Navigate to **Settings > Enhanced Search** in the WordPress admin.
 |---------|-------------|
 | Post Types | Select which post types appear in search results |
 | Results Per Page | Number of results per page (1–50, default 12) |
-| Max Columns | Grid column count (1–5, default 3) |
+| Maximum Columns | Grid setting from 1 to 5, default 3. The layout reflows on narrower screens. |
 
 ### Display
 
@@ -77,30 +76,35 @@ Navigate to **Settings > Enhanced Search** in the WordPress admin.
 
 ### Colors
 
-26 color settings control every visual element of the search UI, including the search form, result cards, toggle pills, category badges, and pagination. Each field accepts a 6-digit hex color code.
+The 27 color settings cover the search form, result cards, category badges, toggle pills, and pagination. Each field accepts a six-digit hex color such as `#333333`.
 
 ### Custom CSS
 
-A textarea field for injecting additional CSS. Input is sanitized via `wp_strip_all_tags()`.
+Use **Custom CSS** to add styles to the search page. The editor accepts up to 10,000 characters and keeps the previous saved CSS if validation rejects a change. For editor behavior and validation details, see the [Custom CSS settings](docs/SETTINGS.md#custom-css).
 
 For a full settings reference see [docs/SETTINGS.md](docs/SETTINGS.md).
+
+### Search diagnostics
+
+Administrators can enable search diagnostics under **Settings → Enhanced Search** to investigate query, cache, or response-header failures. The same panel shows recent events and lets administrators download or clear them. For retention and privacy details, see the [settings reference](docs/SETTINGS.md#search-diagnostics).
 
 ## FAQ
 
 **Does this plugin replace my theme's search template?**
-Yes. The plugin hooks into `template_include` to serve its own template on all `is_search()` pages.
+Yes, by default. To use a theme or builder template instead, follow [the embedded search setup](#embed-search-results-in-a-custom-template).
 
 **Does it work without WooCommerce?**
-Yes. WooCommerce integration is optional. If WooCommerce is not active, product-specific features (product toggle pill, product image settings) are hidden automatically.
+Yes. General search works with the configured public content types. The product toggle appears when WooCommerce is active and Products is selected in the plugin’s settings.
 
-**How long are search results cached?**
-Results are cached as WordPress transients for 30 seconds. The cache is cleared on plugin deactivation and uninstall.
+**When do search changes take effect?**
+Each AJAX search uses the current search settings and runs through the current WordPress query filters.
 
-**Can I override the search template from my theme?**
-The current version always uses the plugin's bundled template. Custom template override support may be added in a future release.
+**What happens when I deactivate or delete the plugin?**
+Deactivation preserves saved search settings. Deleting the plugin through WordPress removes its settings, diagnostics, and discoverable temporary data. See [Data and uninstall](docs/SETTINGS.md#data-and-uninstall).
 
-**How do I clear the search cache manually?**
-Deactivate and reactivate the plugin, or delete the plugin and reinstall it — both operations clear the cache.
+## Local development
+
+Use Node.js 20 or 22 and newer for the development toolchain. Run `composer install` and `npm ci` in the repository. Use `npm run build` to generate both front-end and admin assets, `npm run lint` for PHP code standards, `npm test` for PHPUnit, and `npm run test:js` for the JavaScript suite. With WP-CLI available, `npm run pot` refreshes the translation template.
 
 ## Changelog
 
@@ -108,4 +112,4 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ## License
 
-GPL v2 or later — https://www.gnu.org/licenses/gpl-2.0.html
+[GPL v2 or later](LICENSE).

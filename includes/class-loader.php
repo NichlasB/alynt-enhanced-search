@@ -3,6 +3,7 @@
  * Compatibility loader for the dependency loader class.
  *
  * @package Alynt_Enhanced_Search
+ * @since   1.1.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -1,21 +1,7 @@
-import { existsSync } from 'node:fs';
 import * as esbuild from 'esbuild';
 
 const isWatch = process.argv.includes('--watch');
-const entryPoints = [];
-
-if (existsSync('assets/src/admin/index.js')) {
-  entryPoints.push('assets/src/admin/index.js');
-}
-
-if (existsSync('assets/src/frontend/index.js')) {
-  entryPoints.push('assets/src/frontend/index.js');
-}
-
-if (entryPoints.length === 0) {
-  console.log('No asset entry points found.');
-  process.exit(0);
-}
+const entryPoints = ['assets/src/admin/index.js', 'assets/src/frontend/index.js'];
 
 const buildOptions = {
   entryPoints,

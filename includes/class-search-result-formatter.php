@@ -1,5 +1,4 @@
 <?php
-// phpcs:ignoreFile WordPress.Files.FileName.InvalidClassFileName
 /**
  * Search result formatter for Alynt Enhanced Search.
  *
@@ -26,16 +25,22 @@ class Alynt_ES_Search_Result_Formatter {
 	 * @since 1.0.0
 	 *
 	 * @param WP_Post $post     The post object to format.
-	 * @param string  $type     The content type context (e.g. 'product', 'post').
+	 * @param string  $type     Search group, either 'products' or 'general'.
 	 * @param array   $settings Current plugin settings.
 	 *
-	 * @return array Formatted result with keys: id, title, url, excerpt, featured_image, categories, type.
+	 * @return array|null Formatted result, or null when the permalink is unavailable.
 	 */
 	public function format_post_data( $post, $type, $settings ) {
+		$url = get_permalink( $post->ID );
+		$url = is_string( $url ) ? esc_url_raw( $url, array( 'http', 'https' ) ) : '';
+		if ( '' === $url ) {
+			return null;
+		}
+
 		return array(
 			'id'             => $post->ID,
 			'title'          => html_entity_decode( get_the_title( $post->ID ), ENT_QUOTES, 'UTF-8' ),
-			'url'            => get_permalink( $post->ID ),
+			'url'            => $url,
 			'excerpt'        => $this->build_excerpt( $post, $settings ),
 			'featured_image' => $this->resolve_featured_image( $post, $type, $settings ),
 			'categories'     => $this->resolve_terms( $post, $type ),
@@ -74,7 +79,7 @@ class Alynt_ES_Search_Result_Formatter {
 	 * @param string  $type     Search result type.
 	 * @param array   $settings Current plugin settings.
 	 *
-	 * @return string
+	 * @return string|false Thumbnail URL, an empty string when disabled, or false if unavailable.
 	 */
 	private function resolve_featured_image( $post, $type, $settings ) {
 		$show_images = ( $type === 'products' ) ? $settings['show_featured_images_products'] : $settings['show_featured_images_general'];
